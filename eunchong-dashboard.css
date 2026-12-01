@@ -1,0 +1,19 @@
+/* Eunchong's sage dashboard and internal navigation - screen only */
+@media screen {
+.ec-appbar,.ec-appbar *{box-sizing:border-box}
+.ec-appbar{position:relative!important;z-index:99999;font:400 13px/1.45 'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif;background:#fff;color:#253d33;border-bottom:1px solid #dce7de;isolation:isolate}
+.ec-header-inner{max-width:1600px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:20px;min-height:80px}
+.ec-brand-logo{width:47px;height:47px;border-radius:13px;background:#e8f0e9;display:grid;place-items:center;color:#426b5b;flex-shrink:0;font-size:28px;font-weight:800}
+.ec-brand-block{min-width:0}.ec-brand-title{font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1.35;color:#213c30}.ec-brand-caption{font-size:10px;letter-spacing:1.5px;color:#788b80;margin-top:1px}
+.ec-meta{display:flex;align-items:center;gap:18px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;font-size:12px;color:#426b5b}
+.ec-manager{background:#edf4ed;padding:9px 13px;border-radius:30px;font-weight:700}.ec-site{font-weight:700;color:#273e34}.ec-home-link{display:flex;gap:5px;align-items:center;text-decoration:none!important;color:#426b5b!important;font-weight:700;border:1px solid #d7e1d9;border-radius:8px;padding:8px 11px}
+.ec-navigation{background:#f7faf6;border-top:1px solid #e5ebe5;padding:11px 16px;display:flex;gap:7px;overflow-x:auto;justify-content:center;scrollbar-width:thin}
+.ec-navigation a{flex:0 0 auto;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-decoration:none!important;border-radius:10px;border:1px solid #e1e7df;padding:7px 12px;background:#fff;color:#2a4335!important;font-size:11px;font-weight:650;white-space:nowrap;min-width:90px}
+.ec-navigation a .nav-icon{font-size:17px;color:#426b5b;font-weight:600;line-height:1.1}.ec-navigation a.active{background:#426b5b;border-color:#426b5b;color:#fff!important}.ec-navigation a.active .nav-icon{color:#fff}.ec-navigation a:hover{border-color:#719681}
+/* Only legacy navigation headers are hidden; no form, toolbars or document elements modified. */
+body.ec-ready > header,body.ec-ready > .ec-nav{display:none!important}
+body.ec-ready{background:#f5f7f2!important}
+.ec-appbar + main{padding-top:10px}
+@media(max-width:850px){.ec-header-inner{padding:11px 15px;flex-wrap:wrap}.ec-brand-title{font-size:19px}.ec-meta{width:100%;margin-left:0;justify-content:space-between;gap:6px}.ec-navigation{justify-content:flex-start}.ec-brand-logo{width:38px;height:38px}.ec-site{font-size:11px}}
+}
+@media print{.ec-appbar{display:none!important}}

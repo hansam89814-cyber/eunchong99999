@@ -1,0 +1,42 @@
+/* Eunchong's Sage Green shared interior UI - screen only. Print original forms unchanged. */
+@media screen {
+ :root{--ec-olive:#426b5b;--ec-deep:#253d33;--ec-paper:#f5f7f2;--ec-line:#e1e7df;--ec-pale:#e8f0e9}
+ html{scroll-padding-top:76px}
+ body{background-color:var(--ec-paper)!important;color:var(--ec-deep)}
+ .ec-nav{box-sizing:border-box;position:relative;z-index:10000;background:#fff;color:var(--ec-deep);border-bottom:1px solid var(--ec-line);font:500 13px/1.45 'Malgun Gothic','Noto Sans KR',Arial,sans-serif}
+ .ec-nav *{box-sizing:border-box}
+ .ec-nav-inner{max-width:1520px;margin:auto;padding:11px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+ .ec-nav-brand{color:var(--ec-deep)!important;text-decoration:none!important;font-weight:800;font-size:17px;letter-spacing:-.3px}
+ .ec-nav-brand span{color:var(--ec-olive)}
+ .ec-nav-project{color:#647a6e;font-size:12px;margin-left:auto}
+ .ec-nav-home{color:var(--ec-olive)!important;text-decoration:none!important;background:var(--ec-paper);border:1px solid var(--ec-line);border-radius:7px;padding:7px 12px;font-weight:700;white-space:nowrap}
+ .ec-nav-home:hover{background:var(--ec-pale)}
+ body :is(.panel,.card,.tool,.box,.sheet:not(.print-area)){border-color:var(--ec-line)}
+ body :is(.card,.panel){box-shadow:0 2px 11px rgba(37,61,51,.045)}
+ body :is(button,.btn,.upload,input,textarea,select){accent-color:var(--ec-olive)}
+ body :is(button,.btn,.upload):focus-visible{outline:2px solid var(--ec-olive);outline-offset:2px}
+ body :is(input,select,textarea):focus-visible{outline:2px solid #6f9682;outline-offset:1px}
+ body :is(.step,.chip,.badge){border-color:var(--ec-line)}
+ /* Existing sub-page header and selected actions now match Sage Green. */
+ body .sitehd{background:#fff!important;border-bottom-color:var(--ec-line)!important}
+ body .sitehd .brand,body .sitehd nav a.on{color:var(--ec-deep)!important}
+ body .sitehd nav a.on{background:var(--ec-pale)!important}
+ body .sitehd nav a:hover{background:var(--ec-paper)!important}
+ body header:not(.ec-nav){border-bottom-color:var(--ec-line)!important}
+ body header:not(.ec-nav) strong,body header:not(.ec-nav) strong a{color:var(--ec-deep)!important}
+ body header:not(.ec-nav) nav .active{color:var(--ec-olive)!important}
+ body .top{border-bottom-color:var(--ec-line)}
+ body .top:not(.ec-nav){background:var(--ec-paper)!important;color:var(--ec-deep)!important}
+ body .top:not(.ec-nav) :is(h1,h2,.back){color:var(--ec-deep)!important}
+ body .top:not(.ec-nav) :is(.en,p){color:var(--ec-olive)!important}
+ body .bar:not(.ec-nav){border-bottom-color:var(--ec-line)!important}
+ body .bar:not(.ec-nav):not(.tabs){background:#fff!important;color:var(--ec-deep)!important}
+ body .bar:not(.ec-nav) b{color:var(--ec-deep)!important}
+ body .bar:not(.ec-nav) .btn{border:1px solid var(--ec-line)}
+ body .bar:not(.ec-nav) .btn.pri{background:var(--ec-olive)!important;color:#fff!important;border-color:var(--ec-olive)!important}
+ body button.primary,body .btn.primary{background:var(--ec-olive)!important;border-color:var(--ec-olive)!important;color:white!important}
+ body button.primary:hover,body .btn.primary:hover{background:#315547!important}
+ body :is(.tabs,.bar,.section){border-color:var(--ec-line)}
+ @media(max-width:650px){.ec-nav-inner{padding:10px 14px;gap:8px}.ec-nav-project{width:100%;order:3;margin:0}.ec-nav-brand{font-size:15px}.ec-nav-home{margin-left:auto}}
+}
+@media print{.ec-nav{display:none!important}}
