@@ -1,0 +1,126 @@
+Eunchong's 보건관리 2026-12-02
+[
+  {
+    "file": "weather.html",
+    "bytes": 174785,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "aftercare.html",
+    "bytes": 2631927,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "vuln.html",
+    "bytes": 207447,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "rules.html",
+    "bytes": 38364,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "edu.html",
+    "bytes": 4020119,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "health.html",
+    "bytes": 82721,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "risk.html",
+    "bytes": 150191,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "warning.html",
+    "bytes": 3606093,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "msds.html",
+    "bytes": 2691717,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "index.html",
+    "bytes": 7527,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  },
+  {
+    "file": "내부UI_미리보기.html",
+    "bytes": 1521,
+    "previous_names": {
+      "한샘": 0,
+      "이나리": 0,
+      "쌤쌤": 0,
+      "정영원": 0
+    },
+    "unified_nav": true
+  }
+]
+
+참고: 코드 정적 검사만 수행; OCR/인쇄/기상 API 실브라우저 검증 미완료.
