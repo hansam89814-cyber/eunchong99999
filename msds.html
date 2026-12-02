@@ -92,7 +92,7 @@ body{background:#f8fafb}
   <div class="panel">
     <div class="defaults">
       <div class="f" style="width:160px"><label>현장명(시트 이름)</label><input id="dSite"></div>
-      <div class="f" style="width:140px"><label>협력업체(기본값)</label><input id="dVendor"></div>
+      <div class="f" style="width:140px"><label>협력업체(기본값)</label><input id="dVendor" list="eunchong-company-list" autocomplete="off"></div>
       <div class="f" style="width:120px"><label>공종(기본값)</label><input id="dWork"></div>
       <span class="legend">새로 올리는 MSDS에 기본값이 들어갑니다. 제품별로 다시 고칠 수 있습니다.</span>
     </div>
@@ -636,7 +636,7 @@ function render() {
   }).join('');
   stats();
 }
-function fieldP(pi, k, label, cls = '', type = 'text') { return `<div class="f ${cls}"><label>${label}</label><input type="${type}" data-p="${pi}" data-k="${k}" value="${esc(REG[pi][k])}"></div>`; }
+function fieldP(pi, k, label, cls = '', type = 'text') { return `<div class="f ${cls}"><label>${label}</label><input type="${type}" data-p="${pi}" data-k="${k}" ${k === 'vendor' ? 'list="eunchong-company-list" ' : ''}value="${esc(REG[pi][k])}"></div>`; }
 function stats() {
   const n = REG.length, comps = REG.flatMap(p => p.comps);
   const sp = REG.filter(p => p.comps.some(c => c.s)).length, pl = comps.filter(c => c.p).length, old = REG.filter(p => p.rev && (Date.now() - new Date(p.rev)) / 31557600000 > 5).length, bad = comps.filter(c => c.cas && !c.valid).length, diff = comps.filter(c => c.diff.length).length, est = REG.filter(p => p.hzEst || p.hzNote).length, sec = comps.filter(c => !c.cas).length;
@@ -783,4 +783,34 @@ const dSite = document.getElementById('dSite'), dVendor = document.getElementByI
   render();
 })();
 </script>
+<datalist id="eunchong-company-list">
+<option value="주식회사 옥토"></option>
+<option value="(주)뉴신영"></option>
+<option value="재호건설(주)"></option>
+<option value="성웅피앤씨"></option>
+<option value="태인엔지니어링"></option>
+<option value="누리플랜"></option>
+<option value="세일이엔에스(주)"></option>
+<option value="윤창기공(주)"></option>
+<option value="(주)가온제이에스건설"></option>
+<option value="(주)신보"></option>
+<option value="주식회사 무경"></option>
+<option value="디엠이엔씨(주)"></option>
+<option value="신우씨엠(주)"></option>
+<option value="(주)약동산업"></option>
+<option value="(주)삼진일렉스"></option>
+<option value="도평건기(주)"></option>
+<option value="토우코리아"></option>
+<option value="나우엔지니어링(주)"></option>
+<option value="유피이엔씨(주)"></option>
+<option value="도현이앤씨"></option>
+<option value="(주)성지제강"></option>
+<option value="(주)아람이앤에스"></option>
+<option value="세움건설"></option>
+<option value="(주)대혜건축"></option>
+<option value="엠아이티기업(주)"></option>
+<option value="(주)다온단열"></option>
+<option value="근우이엔비"></option>
+<option value="뷰산실업"></option>
+</datalist>
 </body></html>

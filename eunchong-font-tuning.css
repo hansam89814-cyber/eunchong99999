@@ -1,0 +1,84 @@
+/* Eunchong's dashboard: modest font-size uplift, screen only. */
+@media screen {
+  /* Navigation: slightly larger without changing icon sizes or the chosen design. */
+  .ec-appbar .ec-navigation a {
+    font-size:12.5px;
+    line-height:1.3;
+    min-width:0;
+    padding:8px 7px;
+    white-space:normal;
+    text-align:center;
+    overflow-wrap:keep-all;
+    word-break:keep-all;
+  }
+  .ec-appbar .ec-meta{font-size:13px}
+  .ec-appbar .ec-manager,.ec-appbar .ec-site{font-size:13px}
+  .ec-appbar .ec-brand-caption{font-size:11px}
+  /* Statistics / dashboard title. */
+  .dash-head h1{font-size:25px}
+  .subtitle,.date{font-size:13px}
+  .stat-label{font-size:14px;line-height:1.4}
+  .stat-number{font-size:30px}
+  .stat-number small{font-size:14px}
+  .stat-note{font-size:12px;line-height:1.45}
+  .stat-detail{min-width:0}
+  /* Weekly planner. */
+  .ec-widget-top h2,.widget h2{font-size:16.5px}
+  .ec-soft-button,.ec-week-picker{font-size:12.5px}
+  .ec-event-date{font-size:12px;min-width:83px}
+  .ec-event-title{font-size:13px}
+  .ec-event-edit{font-size:16px}
+  .ec-empty-week,.ec-more{font-size:12.5px}
+  .ec-week-calendar span{font-size:11px}
+  .ec-week-calendar strong{font-size:15px}
+  .ec-week-calendar em{font-size:10px}
+  /* Shortcuts and editable context menu. */
+  .ec-shortcut-widget .quick a,.ec-shortcut-add{font-size:12.5px;line-height:1.35;padding:9px 5px;height:auto;min-height:96px;overflow-wrap:keep-all;word-break:keep-all}
+  .ec-shortcut-add span,.ec-widget-help{font-size:11.5px}
+  .ec-context-menu button{font-size:13px}
+  /* Weather data and notes. */
+  .ec-weather-refresh,.ec-weather-site small,.ec-weather-condition,.ec-weather-status{font-size:12px}
+  .ec-weather-site strong{font-size:15px}
+  .ec-weather-metric span{font-size:12px}
+  .ec-weather-metric strong{font-size:24px}
+  .ec-weather-metric strong small{font-size:12px}
+  .ec-weather-disclaimer{font-size:11px}
+  .ec-weather-widget .action{font-size:13px}
+  /* Roster: preserve horizontal scroll instead of truncating columns. */
+  .ec-roster h2{font-size:18px}
+  .ec-roster h2 small,.ec-roster-note,.footnote{font-size:12px}
+  .ec-filter,#ecRosterSearch{font-size:12.5px}
+  .ec-roster-table{font-size:13px;min-width:880px}
+  .ec-roster-table th,.ec-roster-table td{line-height:1.5}
+  .ec-status{font-size:12px}
+  .ec-row-button{font-size:11px}
+  .ec-dialog label{font-size:13px}
+  /* Avoid four stat cards becoming too narrow at intermediate widths. */
+  @media (min-width:1101px) and (max-width:1220px){
+    .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    .ec-appbar .ec-navigation a{flex:0 0 auto;min-width:108px;font-size:12.5px}
+  }
+  @media (max-width:700px){
+    .dash-head h1{font-size:22px}
+    .stat-label{font-size:12px}
+    .stat-number{font-size:24px}
+    .stat-number small{font-size:12px}
+    .stat-note{font-size:11px}
+    .stat-ico{flex-shrink:0}
+    .ec-widget-top h2,.widget h2{font-size:16px}
+    .ec-shortcut-widget .quick a{font-size:12px}
+    .ec-weather-metric strong{font-size:22px}
+    .ec-roster-table{font-size:12.5px}
+  }
+  @media (max-width:390px){
+    .stat{padding:9px;gap:6px}
+    .stat-ico{width:30px;height:30px}
+    .stat-label{font-size:11.5px}
+    .stat-number{font-size:22px}
+    .ec-donut{width:43px;height:43px}
+    .ec-donut:before{width:32px;height:32px}
+    .ec-donut b{font-size:11px}
+  }
+}

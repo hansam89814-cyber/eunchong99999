@@ -1656,7 +1656,7 @@ input.cf,td select,td input[type=number]{border:1px solid #d1d5db}
         <label class="f">성명<input data-k="name"></label>
         <label class="f">생년월일<input data-k="birth" type="date"></label>
         <label class="f">나이(만)<input data-k="age" type="number" min="15" max="99"></label>
-        <label class="f">협력사<input data-k="company"></label>
+        <label class="f">협력사<input data-k="company" list="eunchong-company-list" autocomplete="off"></label>
         <label class="f">공종<input data-k="trade" placeholder="예) 골조, 조경"></label>
         <label class="f">고용 형태<select data-k="emp"><option>상용</option><option>일용</option><option>일용 용역</option></select></label>
         <label class="f">투입일(채용일)<input data-k="start" type="date"></label>
@@ -2069,4 +2069,34 @@ async function makeXlsx(sheets,filename){
   dl(await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename);
 }
 </script>
+<datalist id="eunchong-company-list">
+<option value="주식회사 옥토"></option>
+<option value="(주)뉴신영"></option>
+<option value="재호건설(주)"></option>
+<option value="성웅피앤씨"></option>
+<option value="태인엔지니어링"></option>
+<option value="누리플랜"></option>
+<option value="세일이엔에스(주)"></option>
+<option value="윤창기공(주)"></option>
+<option value="(주)가온제이에스건설"></option>
+<option value="(주)신보"></option>
+<option value="주식회사 무경"></option>
+<option value="디엠이엔씨(주)"></option>
+<option value="신우씨엠(주)"></option>
+<option value="(주)약동산업"></option>
+<option value="(주)삼진일렉스"></option>
+<option value="도평건기(주)"></option>
+<option value="토우코리아"></option>
+<option value="나우엔지니어링(주)"></option>
+<option value="유피이엔씨(주)"></option>
+<option value="도현이앤씨"></option>
+<option value="(주)성지제강"></option>
+<option value="(주)아람이앤에스"></option>
+<option value="세움건설"></option>
+<option value="(주)대혜건축"></option>
+<option value="엠아이티기업(주)"></option>
+<option value="(주)다온단열"></option>
+<option value="근우이엔비"></option>
+<option value="뷰산실업"></option>
+</datalist>
 </body></html>
