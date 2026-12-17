@@ -1,206 +1,74 @@
 <!DOCTYPE html>
-<html lang="ko" translate="no"><head><meta charset="utf-8">
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="site.css"><script src="site.js"></script>
+<!-- 로그인·클라우드 동기화 -->
+
+
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>관리요령 · 경고표지</title>
-<meta name="google" content="notranslate">
-<script>/* 현장 위치 공유 + 주소 검색 + 지도 확인 (보건일지 · 현장 기상 모니터 공용) */
-(function () {
-  const DEF = { site_name: '더현대 부산 신축공사', place: '부산광역시 강서구 대저2동 5441-11', lat: 35.15, lon: 128.91 };
-  const rd = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const Store = {
-    DEF,
-    get() {
-      const s = rd('hl_site') || (rd('hl_health_store') || {}).site || {};
-      return { ...DEF, ...s };
-    },
-    set(s) { const v = { ...Store.get(), ...s }; v.lat = +(+v.lat).toFixed(5); v.lon = +(+v.lon).toFixed(5); wr('hl_site', v); return v; },
-  };
-  const tidy = dn => dn.split(',').map(x => x.trim()).filter(x => x && x !== '대한민국' && !/^\d{5}$/.test(x)).reverse().join(' ');
-  async function getJ(u, tries) {
-    let err;
-    for (let i = 0; i < (tries || 2); i++) {
-      try { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000); const r = await fetch(u, { signal: ctl.signal, headers: { 'Accept': 'application/json' } }); clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
-      catch (e) { err = e; await new Promise(r => setTimeout(r, 700)); }
-    }
-    throw err;
-  }
-  async function search(q) {
-    const out = [];
-    try {
-      const js = await getJ('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ q, format: 'jsonv2', countrycodes: 'kr', 'accept-language': 'ko', limit: 8 }));
-      for (const r of js || []) out.push({ label: tidy(r.display_name || ''), name: r.name || '', lat: +r.lat, lon: +r.lon });
-    } catch (e) {}
-    if (!out.length) {
-      for (const name of [...new Set([q, q.replace(/(시|군|구|읍|면|동)$/, ''), q.split(/\s+/).pop()])].filter(Boolean)) {
-        try {
-          const js = await getJ('https://geocoding-api.open-meteo.com/v1/search?' + new URLSearchParams({ name, count: 8, language: 'ko', format: 'json' }));
-          for (const r of (js.results || []).filter(r => r.country_code === 'KR')) out.push({ label: [r.admin1, r.admin2, r.name].filter(Boolean).join(' '), name: r.name, lat: r.latitude, lon: r.longitude });
-        } catch (e) {}
-        if (out.length) break;
-      }
-    }
-    const seen = new Set();
-    return out.filter(r => { const k = r.label + r.lat.toFixed(3); if (seen.has(k)) return false; seen.add(k); return true; });
-  }
-  const mapUrl = (lat, lon, z) => { const d = z || 0.006; return 'https://www.openstreetmap.org/export/embed.html?' + new URLSearchParams({ bbox: [lon - d * 1.6, lat - d, lon + d * 1.6, lat + d].join(','), layer: 'mapnik', marker: lat + ',' + lon }); };
-  const bigMap = (lat, lon) => `https://map.kakao.com/link/map/현장,${lat},${lon}`;
-  const CSS = `.sg{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.sg .sgrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sg input{font:inherit;font-size:15px;padding:9px 11px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;flex:1;min-width:200px}
-.sg input:focus{outline:2px solid #0a6f94;border-color:#0a6f94}
-.sg button{font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:8px;border:1px solid #111827;background:#fff;color:#111827;cursor:pointer;min-height:40px}
-.sg button.pri{background:#111827;color:#fff}
-.sg button:disabled{opacity:.45;cursor:default}
-.sg .sglist{display:flex;flex-direction:column;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
-.sg .sglist button{border:0;border-bottom:1px solid #f0f1f3;border-radius:0;text-align:left;font-weight:500;padding:10px 12px;min-height:44px}
-.sg .sglist button:last-child{border-bottom:0}
-.sg .sglist button:hover,.sg .sglist button.on{background:#e6f4f9;color:#0a4f6a}
-.sg .sgmap{width:100%;height:280px;border:1px solid #e5e7eb;border-radius:8px;background:#f8fafb}
-.sg .sgmsg{font-size:13.5px;color:#4b5563;margin:0}
-.sg .sgmsg b{color:#111827}
-.sg .sgwarn{font-size:13.5px;background:#fff5e6;border:1px solid #f0d3a2;color:#7a4b00;border-radius:8px;padding:8px 12px}
-.sg .sgok{font-size:13.5px;background:#e9f6ee;border:1px solid #bfe3cc;color:#155d2f;border-radius:8px;padding:8px 12px}
-.sg a{color:#0a6f94}
-.sg [hidden]{display:none!important}`;
-  function mount(host, opts) {
-    if (!document.getElementById('sg-css')) { const st = document.createElement('style'); st.id = 'sg-css'; st.textContent = CSS; document.head.appendChild(st); }
-    const cur = opts.current();
-    host.innerHTML = `<div class="sg">
-  <div class="sgrow"><input class="sgq" placeholder="현장 주소나 건물·동 이름 (예: 부산광역시 강서구 대저2동 5441-11)" aria-label="현장 주소 검색"><button type="button" class="sgbtn pri">주소 검색</button></div>
-  <div class="sglist" hidden></div>
-  <p class="sgmsg"></p>
-  <iframe class="sgmap" title="현장 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-  <div class="sgrow"><button type="button" class="sgsave pri" disabled>이 위치로 저장</button><a class="sgbig" target="_blank" rel="noopener">큰 지도에서 보기</a></div>
-  <details><summary style="cursor:pointer;font-size:13.5px">좌표 직접 넣기 (네이버·카카오 지도에서 복사)</summary>
-    <div class="sgrow" style="margin-top:8px"><input class="sgxy" placeholder="위도, 경도 (예: 35.15, 128.91)" aria-label="좌표"><button type="button" class="sgxybtn">지도에 표시</button></div></details>
-</div>`;
-    if (opts.noXY) host.querySelector('.sg details').remove();
-    const q = host.querySelector('.sgq'), list = host.querySelector('.sglist'), msg = host.querySelector('.sgmsg'), map = host.querySelector('.sgmap'), save = host.querySelector('.sgsave'), big = host.querySelector('.sgbig');
-    let pick = null;
-    const show = (lat, lon, label, saved) => {
-      map.src = mapUrl(lat, lon); big.href = bigMap(lat, lon);
-      msg.innerHTML = (saved ? '지금 저장된 위치: ' : '선택한 위치: ') + `<b>${esc(label)}</b> · 위도 ${(+lat).toFixed(4)}, 경도 ${(+lon).toFixed(4)}` + (saved ? '' : ' — 지도의 빨간 표시가 현장이 맞는지 확인한 뒤 저장하세요.');
-    };
-    show(cur.lat, cur.lon, cur.place, true);
-    const go = async () => {
-      const v = q.value.trim(); if (!v) return;
-      list.hidden = false; list.innerHTML = '<p class="sgmsg" style="padding:10px 12px">찾는 중…</p>';
-      const res = await search(v);
-      if (!res.length) { list.innerHTML = '<div class="sgwarn">찾지 못했어요. 번지 대신 동·읍·면 이름이나 큰 건물·학교 이름으로 검색하거나, 아래 "좌표 직접 넣기"를 써 보세요.</div>'; return; }
-      list.innerHTML = res.map((r, i) => `<button type="button" data-i="${i}">${esc(r.label)}</button>`).join('');
-      list.onclick = e => {
-        const b = e.target.closest('[data-i]'); if (!b) return;
-        list.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-        pick = res[+b.dataset.i]; show(pick.lat, pick.lon, pick.label); save.disabled = false;
-      };
-    };
-    host.querySelector('.sgbtn').onclick = go;
-    q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
-    const xyb = host.querySelector('.sgxybtn'); if (xyb) xyb.onclick = () => {
-      const m = host.querySelector('.sgxy').value.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
-      if (!m) { msg.innerHTML = '<span class="sgwarn" style="display:inline-block">"35.15, 128.91"처럼 위도, 경도 순서로 넣어 주세요.</span>'; return; }
-      let a = +m[1], b = +m[2]; if (a > 100) [a, b] = [b, a];
-      if (a < 33 || a > 39 || b < 124 || b > 132) { msg.innerHTML = '<span class="sgwarn" style="display:inline-block">국내 좌표가 아니에요. 다시 확인해 주세요.</span>'; return; }
-      pick = { lat: a, lon: b, label: `좌표 ${a.toFixed(4)}, ${b.toFixed(4)}` }; show(a, b, pick.label); save.disabled = false;
-    };
-    save.onclick = () => {
-      if (!pick) return;
-      const v = Store.set({ place: pick.label, lat: pick.lat, lon: pick.lon });
-      save.disabled = true; list.hidden = true;
-      show(v.lat, v.lon, v.place, true);
-      msg.insertAdjacentHTML('beforeend', '<div class="sgok" style="margin-top:6px">저장했어요. 보건일지와 현장 기상 모니터에 같이 적용됩니다.</div>');
-      opts.onSave && opts.onSave(v);
-    };
-  }
-  window.SiteGeo = { Store, search, mount, mapUrl };
-})();
-</script>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzBhNmY5NCIvPjxwYXRoIGQ9Ik01IDE3aDZsMy03IDUgMTMgMy02aDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
+<title>경고표지 · 관리요령</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6f5;color:#15201d;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:15px;word-break:keep-all}
-.top{background:#0d3d33;color:#fff}
+body{margin:0;background:var(--bg,#f4f6f5);color:#15201d;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:15px;word-break:keep-all}
+.top{background:var(--c1,#147285);color:#fff}
 .top .in{max-width:1080px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.top a{color:#c9a46a;text-decoration:none;font-size:14px;font-weight:500}
+.top a{color:var(--c2,#7fcde0);text-decoration:none;font-size:14px;font-weight:500}
 .top h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px}
-.top .en{font-family:Montserrat,sans-serif;font-size:13px;letter-spacing:2px;color:#c9a46a}
+.top .en{font-family:Montserrat,sans-serif;font-size:13px;letter-spacing:2px;color:var(--c2,#7fcde0)}
 main{max-width:1080px;margin:0 auto;padding:24px 24px 60px;display:flex;flex-direction:column;gap:18px}
 #work{display:flex;flex-direction:column;gap:18px}
 .card{background:#fff;border:1px solid #e3e7e5;border-radius:12px;padding:22px 24px}
-.card h2{margin:0 0 4px;font-size:18px;font-weight:800;color:#0d3d33}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:800;color:var(--c1,#147285)}
 .card .hint{margin:0 0 14px;font-size:13px;color:#6b7a75}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#55635f}
 label.f input{font:inherit;font-size:15px;padding:9px 11px;border:1px solid #cfd6d3;border-radius:8px;color:#15201d}
-label.f input:focus{outline:2px solid #0d3d33;outline-offset:0;border-color:#0d3d33}
+label.f input:focus{outline:2px solid var(--c1,#147285);outline-offset:0;border-color:var(--c1,#147285)}
 .drop{border:2px dashed #9fb5ad;border-radius:12px;padding:28px;text-align:center;color:#3f5650;background:#f8faf9;cursor:pointer}
-.drop.on{background:#e6f0ec;border-color:#0d3d33}
-.drop b{color:#0d3d33}
-.btn{font:inherit;font-size:15px;font-weight:700;padding:11px 20px;border-radius:999px;border:1.5px solid #0d3d33;background:#fff;color:#0d3d33;cursor:pointer}
-.btn.pri{background:#0d3d33;color:#fff}
+.drop.on{background:#e6f0ec;border-color:var(--c1,#147285)}
+.drop b{color:var(--c1,#147285)}
+.btn{font:inherit;font-size:15px;font-weight:700;padding:11px 20px;border-radius:999px;border:1.5px solid var(--c1,#147285);background:#fff;color:var(--c1,#147285);cursor:pointer}
+.btn.pri{background:var(--c1,#147285);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .warn{background:#fff5e6;border:1px solid #f0d3a2;color:#7a4b00;border-radius:8px;padding:8px 12px;font-size:13.5px;margin:6px 0}
-.info{background:#eef4f2;border:1px solid #cfe1da;color:#0d3d33;border-radius:8px;padding:8px 12px;font-size:13.5px;margin:6px 0}
+.info{background:var(--c1l,#e8f4f7);border:1px solid var(--c1t,#d4eff5);color:var(--c1,#147285);border-radius:8px;padding:8px 12px;font-size:13.5px;margin:6px 0}
 .tiles{display:flex;flex-wrap:wrap;gap:10px}
 .tile{border:2px solid #e3e7e5;border-radius:10px;padding:6px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#55635f}
 .tile img{width:64px;height:64px}
-.tile.on{border-color:#0d3d33;background:#eef4f2;color:#0d3d33;font-weight:700}
+.tile.on{border-color:var(--c1,#147285);background:var(--c1l,#e8f4f7);color:var(--c1,#147285);font-weight:700}
 .ppe{display:flex;gap:14px;flex-wrap:wrap}
 .ppe .tile img{width:auto;height:110px}
 fieldset{border:0;margin:0 0 14px;padding:0}
 legend{font-weight:700;font-size:15px;margin-bottom:6px;color:#15201d}
 legend small{font-weight:400;color:#6b7a75;margin-left:6px}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;line-height:1.5}
-.opt:hover{background:#f4f6f5}
-.opt input{margin-top:4px;width:17px;height:17px;flex:none;accent-color:#0d3d33}
+.opt:hover{background:var(--bg,#f4f6f5)}
+.opt input{margin-top:4px;width:17px;height:17px;flex:none;accent-color:var(--c1,#147285)}
 .opt.dis{opacity:.45;cursor:not-allowed}
 .opt .bad{color:#b3261e;font-size:12px}
 .prev{display:none}
 .prev.on{display:block}
 .frame{width:100%;height:1150px;border:1px solid #cfd6d3;border-radius:8px;background:#fff}
 .note{font-size:12.5px;color:#8a9692;margin:0}
-.langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.langs label{display:flex;align-items:center;gap:5px;border:1px solid #cfd6d3;border-radius:999px;padding:5px 11px;font-size:13.5px;color:#15201d;cursor:pointer}.langs label.on{background:#eef4f2;border-color:#0d3d33}.langs input{accent-color:#0d3d33}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.langs label{display:flex;align-items:center;gap:5px;border:1px solid #cfd6d3;border-radius:999px;padding:5px 11px;font-size:13.5px;color:#15201d;cursor:pointer}.langs label.on{background:var(--c1l,#e8f4f7);border-color:var(--c1,#147285)}.langs input{accent-color:var(--c1,#147285)}
 .miss{display:flex;flex-direction:column;gap:4px;margin:8px 0}.miss input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid #cfd6d3;border-radius:6px}
 .ok{background:#e9f6ee;border:1px solid #bfe3cc;color:#155d2f;border-radius:8px;padding:8px 12px;font-size:13.5px;margin:6px 0}
-.busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#0d3d33;z-index:50}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--c1,#147285);z-index:50}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.frame{height:800px}}
+</style>
+</head><body><script>siteNav()</script>
 
-/* 새 사이트 모양 (시안 1) */
-/* 상단 바 (시안 1 · 미니멀 화이트) */
-.sitehd{background:#fff;border-bottom:1px solid #e5e7eb;position:relative;z-index:5}
-.sitehd .in{max-width:1200px;margin:0 auto;padding:0 24px;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.sitehd .brand{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#111827;text-decoration:none;padding:12px 0}
-.sitehd nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 0}
-.sitehd nav a{text-decoration:none;font-size:14px;font-weight:500;color:#4b5563;padding:10px 14px;border-radius:8px;min-height:44px;display:flex;align-items:center}
-.sitehd nav a:hover{background:#f3f4f6;color:#111827}
-.sitehd nav a.on{background:#e6f4f9;color:#0a6f94;font-weight:700}
-.sitehd a:focus-visible{outline:3px solid #0a6f94;outline-offset:2px}
-@media(max-width:600px){.sitehd .in{padding:0 14px}.sitehd nav{padding:0 0 8px;margin-left:-10px}.sitehd nav a{padding:8px 10px;font-size:13.5px}.ptitle{padding:20px 14px 0}}
-.ptitle{max-width:1200px;margin:0 auto;padding:28px 24px 0}
-.ptitle h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#111827}
-.ptitle p{margin:4px 0 0;font-size:14px;color:#4b5563}
-@media print{.sitehd,.ptitle{display:none!important}}
-.sitehd,.sitehd *,.ptitle,.ptitle *{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;box-sizing:border-box}
-.sitehd{line-height:1.5}
-body{background:#fff;color:#111827;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}
-.card{border-color:#e5e7eb}
-.card h2{color:#111827}
-label.f input:focus{outline-color:#0a6f94;border-color:#0a6f94}
-.drop{border-color:#aab4bc;background:#f8fafb}.drop.on{background:#e6f4f9;border-color:#0a6f94}.drop b{color:#111827}
-.btn{border-color:#111827;color:#111827;border-radius:8px}.btn.pri{background:#111827;color:#fff}
-.info{background:#eaf7fc;border-color:#bfe5f4;color:#0b4a63}
-.tile.on{border-color:#0a6f94;background:#e6f4f9;color:#0b4a63}
-.opt input,.langs input{accent-color:#111827}
-.langs label.on{background:#e6f4f9;border-color:#0a6f94}
-.busy{color:#111827}
-main{max-width:1200px;padding-left:24px;padding-right:24px;box-sizing:border-box}
-</style><style id="homebtn-css">.homebtn{position:fixed;top:10px;right:16px;z-index:9999;display:inline-flex;align-items:center;gap:5px;background:#fff;color:#0d3d33;border:1.5px solid #0d3d33;border-radius:999px;padding:7px 15px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18);font-family:inherit;line-height:1.2}.homebtn:hover{background:#0d3d33;color:#fff}@media print{.homebtn{display:none!important}}</style><link rel="stylesheet" href="sage-theme.css"><script defer src="sage-nav.js"></script><link rel="stylesheet" href="eunchong-dashboard.css"><script defer src="eunchong-dashboard.js"></script></head><body>
-<header class="sitehd"><div class="in"><a class="brand" href="index.html">보건관리 페이지</a><nav aria-label="메뉴"><a href="health.html">보건일지</a><a href="edu.html">교육일지</a><a href="warning.html" class="on" aria-current="page">경고표지</a><a href="msds.html">MSDS 대장</a><a href="aftercare.html">사후관리</a><a href="vuln.html">취약근로자</a><a href="risk.html">위험성평가</a><a href="weather.html">기상 모니터</a><a href="rules.html">보건기준</a></nav></div></header><div class="ptitle"><h1>관리요령 · 경고표지</h1><p>MSDS PDF로 관리요령과 경고표지를 만들어 인쇄</p></div>
+
+
+
+
+<div class="top"><div class="in">
+  <a href="index.html">← 처음으로</a>
+  <div><h1>경고표지 · 관리요령</h1><div class="en">GHS LABEL &amp; HANDLING GUIDE</div></div>
+</div></div>
 <main>
   <section class="card">
     <h2>MSDS 올리기</h2>
@@ -760,10 +628,38 @@ td.ic{text-align:center;width:18%}
 .ppe{display:block;margin:0 auto;max-width:100%;max-height:48mm}
 `;
   const FIT_JS = `<script>
+/* A4 한 장에 맞추기
+   - 한글만 출력(외국어 없음): 글자·그림을 키우거나 줄여서 한 장을 꽉 채움 (잘리지 않게)
+   - 외국어 포함: 넘칠 때만 줄임 (기존 방식) */
 window.addEventListener('load',function(){
- var H=1045;
+ var H=1040, MAXS=1.8;
  document.querySelectorAll('.doc.fit').forEach(function(d){
-  var h=d.scrollHeight; if(h>H){d.style.zoom=Math.max(0.5,H/h);}
+  var koOnly=!d.querySelector('[lang]');
+  if(!koOnly){var h=d.scrollHeight; if(h>H){d.style.zoom=Math.max(0.5,H/h);} return;}
+  var els=[d].concat([].slice.call(d.querySelectorAll('*')));
+  var fs=els.map(function(e){return parseFloat(getComputedStyle(e).fontSize)||0;});
+  var inPic=els.map(function(e){return !!(e.closest&&e.closest('.sigpics'));});
+  var imgs=[].slice.call(d.querySelectorAll('img')).map(function(im){var cs=getComputedStyle(im);
+   return {im:im,w:im.getBoundingClientRect().width,mh:parseFloat(cs.maxHeight)||0};});
+  var avail=d.clientWidth;
+  function apply(sc,si){ if(si===undefined)si=sc;
+   els.forEach(function(e,i){if(fs[i])e.style.fontSize=(fs[i]*(inPic[i]?si:sc))+'px';});
+   imgs.forEach(function(o){o.im.style.height='auto';o.im.style.maxWidth='100%';
+    o.im.style.width=(o.w*si)+'px'; if(o.mh)o.im.style.maxHeight=(o.mh*si)+'px';});
+  }
+  function ok(){
+   if(d.scrollHeight>H||d.scrollWidth>avail+1)return false;
+   var rows=d.querySelectorAll('.sigpics,.pics,.pic,td,th');
+   for(var i=0;i<rows.length;i++){if(rows[i].scrollWidth>rows[i].clientWidth+2)return false;}
+   return true;
+  }
+  apply(1);
+  if(!ok()){var h0=d.scrollHeight; if(h0>H)d.style.zoom=Math.max(0.5,H/h0); return;} // 넘치면 전체를 고르게 줄임
+  var lo=1, hi=MAXS;                                                                   // 남으면 글자·그림을 키움
+  for(var k=0;k<14;k++){var m=(lo+hi)/2; apply(m); if(ok())lo=m; else hi=m;}
+  var si=lo, lo2=lo, hi2=MAXS;                                                         // 그림이 폭에 닿으면 그림은 그대로, 글자만 더 키움
+  for(var k2=0;k2<12;k2++){var m2=(lo2+hi2)/2; apply(m2,si); if(ok())lo2=m2; else hi2=m2;}
+  apply(lo2,si);
  });
 });
 <\/script>`;
@@ -827,7 +723,7 @@ ${rowsFa}
 <table class="lbl"><colgroup><col style="width:14%"><col style="width:10%"><col></colgroup>${rows}</table>
 <table class="supp"><colgroup><col style="width:14%"><col style="width:13%"><col><col style="width:14%"><col style="width:22%"></colgroup>
 <tr><th rowspan="2">${bk('공급자 정보', 'supplier', D, lang)}</th><th>${bk('업체명', 'company', D, lang)}</th><td class="v">${esc(data.company)}</td>
-<th>${bk('전화번호', 'phone', D, lang)}</th><td class="v">${esc(data.phone)}</td></tr>
+<th>${bk('전화번호', 'phone', D, lang)}</th><td class="v" style="white-space:nowrap">${esc(data.phone)}</td></tr>
 <tr><th>${bk('주 소', 'address', D, lang)}</th><td class="v" colspan="3">${esc(data.address)}</td></tr></table>
 <div class="foot">▶ ${foot}</div>${disc}
 </div></section>`;
@@ -1000,7 +896,7 @@ const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage
 const D = new C.Dictionary(JSON.parse(document.getElementById('dictjson').textContent), LS('label_user_dict') || undefined);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = id => document.getElementById(id);
-const site = $('site'); { const _sv = LS('label_site'); site.value = (_sv && _sv !== '더현대 부산 신축공사') ? _sv : (window.SiteGeo ? SiteGeo.Store.get().site_name : '더현대 부산 신축공사'); } site.oninput = () => { LS('label_site', site.value); if (A) keepScroll(render); };
+const site = $('site'); site.value = LS('label_site') || ((window.SITE&&SITE.name)||''); site.oninput = () => { LS('label_site', site.value); if (A) keepScroll(render); };
 let LANGS = LS('label_langs') || ['en'], allowPartial = false;
 function renderLangs() {
   $('langs').innerHTML = C.FOREIGN.map(k => `<label class="${LANGS.includes(k) ? 'on' : ''}" title="신뢰도: ${esc(D.meta.reliability[k] || '')}"><input type="checkbox" data-lang="${k}" ${LANGS.includes(k) ? 'checked' : ''}>${C.LANG_NAMES[k]}</label>`).join('');
